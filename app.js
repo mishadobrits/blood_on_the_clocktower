@@ -344,7 +344,7 @@
           suppressedPlayerClick = null;
           return;
         }
-        if (!state.editingRoster) openStatusDialog(player);
+        openStatusDialog(player);
       });
       seat.addEventListener("contextmenu", (event) => {
         event.preventDefault();
