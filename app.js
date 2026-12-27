@@ -199,6 +199,7 @@
   function removePlayer(id) {
     if (!state.players.some((player) => player.id === id)) return;
     state.players = state.players.filter((player) => player.id !== id);
+    if (state.players.length === 0) state.editingRoster = true;
     save();
     render();
   }
@@ -568,6 +569,13 @@
 
   function toggleRosterMode() {
     if (drag.pointerId !== null) finishDrag(true);
+    if (state.players.length === 0) {
+      state.editingRoster = true;
+      save();
+      render();
+      showToast("Сначала добавьте игрока");
+      return;
+    }
     state.editingRoster = !state.editingRoster;
     save();
     render();
