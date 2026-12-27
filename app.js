@@ -700,12 +700,8 @@
     centerPress.timer = setTimeout(() => {
       centerPress.suppressClick = true;
       centerPress.suppressContextUntil = Date.now() + 1200;
-      if (state.editingRoster) {
-        if (state.layoutMode === "free") openAddDialog(freePositionFromPoint(centerPress.startX, centerPress.startY));
-        else openAddDialog(null, ringIndexAt(centerPress.startX, centerPress.startY, state.players.length + 1));
-      } else {
-        toggleRosterMode();
-      }
+      if (state.layoutMode === "free") openAddDialog(freePositionFromPoint(centerPress.startX, centerPress.startY));
+      else openAddDialog(null, ringIndexAt(centerPress.startX, centerPress.startY, state.players.length + 1));
       globalThis.navigator?.vibrate?.(18);
     }, 520);
   });
@@ -726,10 +722,6 @@
     if (event.target.closest(".player-seat")) return;
     event.preventDefault();
     if (Date.now() < centerPress.suppressContextUntil) return;
-    if (!state.editingRoster) {
-      toggleRosterMode();
-      return;
-    }
     if (state.layoutMode === "free") openAddDialog(freePositionFromPoint(event.clientX, event.clientY));
     else openAddDialog(null, ringIndexAt(event.clientX, event.clientY, state.players.length + 1));
   });
