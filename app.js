@@ -4,10 +4,11 @@
   const STORAGE_KEY = "clocktower-player-circle-v2";
   const MAX_PLAYERS = 24;
   const MIN_AVATAR_SIZE = 40;
-  const MAX_AVATAR_SIZE = 160;
+  const MAX_AVATAR_SIZE = 240;
   const DEFAULT_AVATAR_SIZE = 96;
   const AVATAR_REFERENCE_DIAMETER = 820;
   const RING_RADIUS_RATIO = 0.41;
+  const RING_EDGE_GAP_RATIO = 0.004;
   const LONG_PRESS_MS = 430;
   const STATUS_OPTIONS = {
     townsfolk: [
@@ -59,6 +60,7 @@
   let pendingAddPosition = null;
   let pendingAddIndex = null;
   let suppressedPlayerClick = null;
+  let currentRingRadiusRatio = RING_RADIUS_RATIO;
 
   const elements = {
     table: document.querySelector("#table"),
@@ -203,7 +205,7 @@
 
   function ringPosition(index, count) {
     const angle = -Math.PI / 2 + (Math.PI * 2 * index) / count;
-    const radius = RING_RADIUS_RATIO * 100;
+    const radius = currentRingRadiusRatio * 100;
     return { left: 50 + Math.cos(angle) * radius, top: 50 + Math.sin(angle) * radius };
   }
 
@@ -277,6 +279,27 @@
     elements.table.style.setProperty("--vote-offset", `${(avatarSize * -0.0625).toFixed(1)}px`);
     elements.table.style.setProperty("--vote-border", `${(avatarSize * 0.03125).toFixed(1)}px`);
     elements.table.style.setProperty("--vote-font-size", `${(avatarSize * 0.156).toFixed(1)}px`);
+    updateRingRadius();
+    updateSeatPositions();
+  }
+
+  function updateRingRadius() {
+    currentRingRadiusRatio = RING_RADIUS_RATIO;
+    if (state.layoutMode !== "round") return;
+
+    const tableDiameter = Math.min(elements.table.clientWidth, elements.table.clientHeight);
+    const seats = Array.from(elements.ring.children);
+    if (!tableDiameter || seats.length === 0) return;
+
+    const edgeGap = tableDiameter * RING_EDGE_GAP_RATIO;
+    const seatHeight = Math.max(...seats.map((seat) => seat.offsetHeight));
+    const topOverflow = seats.reduce((largestOverflow, seat) => {
+      const seatRect = seat.getBoundingClientRect();
+      return Array.from(seat.querySelectorAll(".remove-player, .vote-token"))
+        .reduce((largest, element) => Math.max(largest, seatRect.top - element.getBoundingClientRect().top), largestOverflow);
+    }, 0);
+    const radiusThatKeepsTopSeatInside = 0.5 - ((seatHeight / 2 + topOverflow + edgeGap) / tableDiameter);
+    currentRingRadiusRatio = Math.max(0, Math.min(RING_RADIUS_RATIO, radiusThatKeepsTopSeatInside));
   }
 
   function avatarScaleLabel() {
@@ -352,6 +375,8 @@
       seat.append(token, nameWrap);
       elements.ring.append(seat);
     });
+    updateRingRadius();
+    updateSeatPositions();
   }
 
   function targetIndexAt(clientX, clientY) {
