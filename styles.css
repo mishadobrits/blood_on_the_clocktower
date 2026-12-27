@@ -125,7 +125,7 @@ button { color: inherit; }
   display: flex;
   max-width: var(--seat-width, 138px);
   justify-content: center;
-  margin-top: 9px;
+  margin-top: var(--seat-gap, 9px);
 }
 
 .player-name {
@@ -166,12 +166,12 @@ button { color: inherit; }
 
 .remove-player {
   position: absolute;
-  top: -13px;
+  top: var(--remove-offset, -13px);
   left: 50%;
   z-index: 3;
   display: grid;
-  width: 25px;
-  height: 25px;
+  width: var(--remove-size, 25px);
+  height: var(--remove-size, 25px);
   padding: 0;
   place-items: center;
   border: 2px solid var(--table);
@@ -180,26 +180,26 @@ button { color: inherit; }
   background: #9f3f31;
   box-shadow: 0 5px 13px rgba(0, 0, 0, 0.38);
   cursor: pointer;
-  font-size: 17px;
+  font-size: var(--remove-font-size, 17px);
   line-height: 1;
   transform: translateX(-50%);
 }
 
 .vote-token {
   position: absolute;
-  top: -6px;
-  right: -6px;
+  top: var(--vote-offset, -6px);
+  right: var(--vote-offset, -6px);
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: var(--vote-size, 30px);
+  height: var(--vote-size, 30px);
   place-items: center;
-  border: 3px solid var(--table);
+  border: var(--vote-border, 3px) solid var(--table);
   border-radius: 50%;
   color: #ffffff;
   background-color: #4f9fd7;
   background-image: none;
   box-shadow: none;
-  font-size: 15px;
+  font-size: var(--vote-font-size, 15px);
   font-weight: 800;
   line-height: 1;
 }
@@ -313,7 +313,6 @@ button { color: inherit; }
     height: min(calc(100vw - 4px), calc(100vh - 4px));
   }
   .table.is-free { width: 100vw; height: 100svh; }
-  .remove-player { top: -10px; width: 22px; height: 22px; }
 }
 
 @media (max-width: 430px) {

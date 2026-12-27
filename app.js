@@ -5,6 +5,9 @@
   const MAX_PLAYERS = 24;
   const MIN_AVATAR_SIZE = 40;
   const MAX_AVATAR_SIZE = 160;
+  const DEFAULT_AVATAR_SIZE = 96;
+  const AVATAR_REFERENCE_DIAMETER = 820;
+  const RING_RADIUS_RATIO = 0.41;
   const LONG_PRESS_MS = 430;
   const STATUS_OPTIONS = {
     townsfolk: [
@@ -22,7 +25,7 @@
     players: [],
     editingRoster: true,
     layoutMode: "round",
-    avatarSize: 96,
+    avatarSize: DEFAULT_AVATAR_SIZE,
   };
 
   const drag = {
@@ -96,12 +99,12 @@
       state.players = Array.isArray(saved?.players) ? saved.players.filter(validPlayer).slice(0, MAX_PLAYERS) : [];
       state.editingRoster = state.players.length === 0 || saved?.editingRoster !== false;
       state.layoutMode = saved?.layoutMode === "free" || saved?.tableShape === "oval" ? "free" : "round";
-      state.avatarSize = Math.max(MIN_AVATAR_SIZE, Math.min(MAX_AVATAR_SIZE, Number(saved?.avatarSize) || 96));
+      state.avatarSize = Math.max(MIN_AVATAR_SIZE, Math.min(MAX_AVATAR_SIZE, Number(saved?.avatarSize) || DEFAULT_AVATAR_SIZE));
     } catch (_error) {
       state.players = [];
       state.editingRoster = true;
       state.layoutMode = "round";
-      state.avatarSize = 96;
+      state.avatarSize = DEFAULT_AVATAR_SIZE;
     }
   }
 
@@ -200,7 +203,7 @@
 
   function ringPosition(index, count) {
     const angle = -Math.PI / 2 + (Math.PI * 2 * index) / count;
-    const radius = count < 5 ? 33 : count < 9 ? 38 : count < 15 ? 41 : 42;
+    const radius = RING_RADIUS_RATIO * 100;
     return { left: 50 + Math.cos(angle) * radius, top: 50 + Math.sin(angle) * radius };
   }
 
@@ -252,18 +255,32 @@
   function updateAvatarScale() {
     const count = Math.max(1, state.players.length);
     const tableDiameter = Math.min(elements.table.clientWidth, elements.table.clientHeight);
-    const ringRadius = tableDiameter * (count < 5 ? 0.33 : count < 9 ? 0.38 : 0.41);
+    const viewportScale = tableDiameter / AVATAR_REFERENCE_DIAMETER;
+    const preferredSize = state.avatarSize * viewportScale;
+    const ringRadius = tableDiameter * RING_RADIUS_RATIO;
     const availableArc = (Math.PI * 2 * ringRadius) / count;
-    const automaticLimit = count <= 2 ? state.avatarSize : Math.floor(availableArc * 0.68);
-    const minimum = tableDiameter < 430 ? 36 : 40;
+    const automaticLimit = count <= 2 ? preferredSize : availableArc * 0.68;
+    const minimum = MIN_AVATAR_SIZE * viewportScale;
     const avatarSize = state.layoutMode === "free"
-      ? state.avatarSize
-      : Math.max(minimum, Math.min(state.avatarSize, automaticLimit));
-    const seatWidth = Math.max(avatarSize + 38, tableDiameter < 430 ? 65 : 84);
-    const nameSize = Math.max(8, Math.min(24, avatarSize * 0.156));
-    elements.table.style.setProperty("--avatar-size", `${avatarSize}px`);
-    elements.table.style.setProperty("--seat-width", `${seatWidth}px`);
+      ? preferredSize
+      : Math.max(minimum, Math.min(preferredSize, automaticLimit));
+    const seatWidth = avatarSize * 1.4;
+    const nameSize = avatarSize * 0.156;
+    elements.table.style.setProperty("--avatar-size", `${avatarSize.toFixed(1)}px`);
+    elements.table.style.setProperty("--seat-width", `${seatWidth.toFixed(1)}px`);
     elements.table.style.setProperty("--name-size", `${nameSize.toFixed(1)}px`);
+    elements.table.style.setProperty("--seat-gap", `${(avatarSize * 0.094).toFixed(1)}px`);
+    elements.table.style.setProperty("--remove-size", `${(avatarSize * 0.26).toFixed(1)}px`);
+    elements.table.style.setProperty("--remove-offset", `${(avatarSize * -0.135).toFixed(1)}px`);
+    elements.table.style.setProperty("--remove-font-size", `${(avatarSize * 0.177).toFixed(1)}px`);
+    elements.table.style.setProperty("--vote-size", `${(avatarSize * 0.3125).toFixed(1)}px`);
+    elements.table.style.setProperty("--vote-offset", `${(avatarSize * -0.0625).toFixed(1)}px`);
+    elements.table.style.setProperty("--vote-border", `${(avatarSize * 0.03125).toFixed(1)}px`);
+    elements.table.style.setProperty("--vote-font-size", `${(avatarSize * 0.156).toFixed(1)}px`);
+  }
+
+  function avatarScaleLabel() {
+    return `${Math.round((state.avatarSize / DEFAULT_AVATAR_SIZE) * 100)} %`;
   }
 
   function render() {
@@ -591,7 +608,7 @@
     elements.roundTableSetting.checked = state.layoutMode === "round";
     updateLayoutSettingText();
     elements.avatarSizeSetting.value = String(state.avatarSize);
-    elements.avatarSizeValue.value = `${state.avatarSize} px`;
+    elements.avatarSizeValue.value = avatarScaleLabel();
     elements.reviveAll.disabled = state.players.length === 0;
     elements.rotateLeft.disabled = state.players.length < 2;
     elements.rotateRight.disabled = state.players.length < 2;
@@ -717,7 +734,7 @@
   });
   elements.avatarSizeSetting.addEventListener("input", () => {
     state.avatarSize = Number(elements.avatarSizeSetting.value);
-    elements.avatarSizeValue.value = `${state.avatarSize} px`;
+    elements.avatarSizeValue.value = avatarScaleLabel();
     save();
     updateAvatarScale();
   });
