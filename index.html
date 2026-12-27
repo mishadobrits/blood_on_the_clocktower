@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0b0c">
+    <title>Blood on the Clocktower</title>
+    <meta name="description" content="Круг игроков для партии в Blood on the Clocktower">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="table" id="table" aria-label="Круг игроков">
+      <div class="players-ring" id="players-ring"></div>
+    </main>
+
+    <dialog class="dialog" id="status-dialog" aria-labelledby="status-title">
+      <form method="dialog" class="dialog-card">
+        <button class="dialog-close" value="cancel" aria-label="Закрыть" type="submit">×</button>
+        <div class="status-heading">
+          <h1 id="status-title">Состояние игрока</h1>
+          <span class="status-role-icon" id="status-role-icon"></span>
+        </div>
+        <div class="status-grid" id="status-grid"></div>
+      </form>
+    </dialog>
+
+    <dialog class="dialog" id="add-dialog" aria-labelledby="add-title">
+      <form class="dialog-card" id="add-form">
+        <button class="dialog-close" id="cancel-add" aria-label="Закрыть" type="button">×</button>
+        <p class="dialog-kicker">Новый участник</p>
+        <h1 id="add-title">Добавить игрока</h1>
+
+        <label class="name-field">
+          <span>Имя</span>
+          <input id="new-player-name" type="text" maxlength="40" autocomplete="off" placeholder="Введите имя" required>
+        </label>
+
+        <fieldset class="role-picker">
+          <legend>Тип игрока</legend>
+          <label>
+            <input type="radio" name="new-role" value="townsfolk" checked>
+            <span><i class="role-dot townsfolk-dot" aria-hidden="true"></i>Горожанин</span>
+          </label>
+          <label>
+            <input type="radio" name="new-role" value="traveler">
+            <span><i class="role-dot traveler-dot" aria-hidden="true"></i>Странник</span>
+          </label>
+        </fieldset>
+
+        <button class="primary-button" type="submit">Добавить</button>
+      </form>
+    </dialog>
+
+    <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-title">
+      <form method="dialog" class="dialog-card">
+        <button class="dialog-close" value="cancel" aria-label="Закрыть" type="submit">×</button>
+        <p class="dialog-kicker">Интерфейс</p>
+        <h1 id="settings-title">Настройки</h1>
+
+        <label class="setting-switch">
+          <span>
+            <strong id="table-shape-label">Равномерно по кругу</strong>
+            <small id="table-shape-help">Выключите для свободного размещения</small>
+          </span>
+          <input id="round-table-setting" type="checkbox" checked>
+          <i aria-hidden="true"></i>
+        </label>
+
+        <label class="setting-range">
+          <span>
+            <strong>Размер аватаров</strong>
+            <output id="avatar-size-value" for="avatar-size-setting">96 px</output>
+          </span>
+          <input id="avatar-size-setting" type="range" min="40" max="160" step="2" value="96">
+          <small>При большом числе игроков размер уменьшится автоматически.</small>
+        </label>
+
+        <section class="setting-actions" aria-labelledby="player-actions-title">
+          <strong id="player-actions-title">Действия с игроками</strong>
+          <button class="settings-button settings-button-wide" id="revive-all" type="button">Сделать всех живыми</button>
+          <div class="rotation-buttons">
+            <button class="settings-button" id="rotate-left" type="button" aria-label="Повернуть игроков влево на одно место">← Влево на один</button>
+            <button class="settings-button" id="rotate-right" type="button" aria-label="Повернуть игроков вправо на одно место">Вправо на один →</button>
+          </div>
+        </section>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <template id="role-icon-townsfolk-active">
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="avatar-circle">
+            <circle cx="256" cy="256" r="236"/>
+          </clipPath>
+        </defs>
+        <circle cx="256" cy="256" r="236" fill="#d7c7aa"/>
+        <g clip-path="url(#avatar-circle)">
+          <g transform="translate(223 107) scale(3.75 3.2)" fill="none" stroke="#7f7463" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="translate(-1.5 -5)">
+              <path d="M23 49V80H73V49"/>
+              <path d="M60 35.5V23H68V43.8Z" fill="#d7c7aa" stroke="none"/>
+              <path d="M60 35.5V23H68V43.8"/>
+              <path d="M23 49L48 23L60 35.5M68 43.8L73 49"/>
+              <path d="M54 80V61H66V80M31 58H44V70H31ZM37.5 58V70M31 64H44"/>
+            </g>
+          </g>
+          <path d="M37 353c55-27 111-30 176-8" fill="none" stroke="#9b8e77" stroke-width="11" stroke-linecap="round"/>
+          <g stroke="#2a2420" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M103 500c5-75 22-127 51-158 22-23 51-38 87-45h30c36 7 65 22 87 45 29 31 46 83 51 158z" fill="#2a2420" stroke-width="12"/>
+            <path d="M199 302c2 35 21 65 57 86 36-21 55-51 57-86" fill="#d7c7aa" stroke-width="12"/>
+            <path d="M218 326l38 62-42 32-27-99m107 5-38 62 42 32 27-99" fill="#d7c7aa" stroke-width="11"/>
+            <path d="M256 388v112" fill="none" stroke="#2a2420" stroke-width="10"/>
+            <path d="M185 199c0-54 29-91 71-91s71 37 71 91v42c0 51-29 91-71 91s-71-40-71-91z" fill="#d7c7aa" stroke-width="13"/>
+            <path d="M187 210c-9-53 9-102 49-115 40-14 84 8 96 53 5 19 3 40-3 58-9-21-19-39-33-52-26 24-59 35-106 32" fill="#2a2420" stroke-width="10"/>
+            <path d="M218 228h1m74 0h1" fill="none" stroke-width="12"/>
+            <path d="M238 274c11 8 25 8 36 0" fill="none" stroke-width="8"/>
+          </g>
+        </g>
+        <path d="M103 435.7A236 236 0 0 0 409 435.7" fill="none" stroke="#2a2420" stroke-width="5"/>
+      </svg>
+    </template>
+
+    <template id="role-icon-townsfolk-muted">
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="avatar-circle-muted">
+            <circle cx="256" cy="256" r="236"/>
+          </clipPath>
+        </defs>
+        <circle cx="256" cy="256" r="236" fill="#1a1617"/>
+        <g clip-path="url(#avatar-circle-muted)" opacity="0.145">
+          <g transform="translate(223 107) scale(3.75 3.2)" fill="none" stroke="#c7bab2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="translate(-1.5 -5)">
+              <path d="M23 49V80H73V49"/>
+              <path d="M60 35.5V23H68V43.8Z" fill="#1a1617" stroke="none"/>
+              <path d="M60 35.5V23H68V43.8"/>
+              <path d="M23 49L48 23L60 35.5M68 43.8L73 49"/>
+              <path d="M54 80V61H66V80M31 58H44V70H31ZM37.5 58V70M31 64H44"/>
+            </g>
+          </g>
+          <path d="M37 353c55-27 111-30 176-8" fill="none" stroke="#c7bab2" stroke-width="11" stroke-linecap="round"/>
+          <g stroke="#c7bab2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M103 500c5-75 22-127 51-158 22-23 51-38 87-45h30c36 7 65 22 87 45 29 31 46 83 51 158z" fill="#c7bab2" stroke-width="12"/>
+            <path d="M199 302c2 35 21 65 57 86 36-21 55-51 57-86" fill="#1a1617" stroke-width="12"/>
+            <path d="M218 326l38 62-42 32-27-99m107 5-38 62 42 32 27-99" fill="#1a1617" stroke-width="11"/>
+            <path d="M256 388v112" fill="none" stroke-width="10"/>
+            <path d="M185 199c0-54 29-91 71-91s71 37 71 91v42c0 51-29 91-71 91s-71-40-71-91z" fill="#1a1617" stroke-width="13"/>
+            <path d="M187 210c-9-53 9-102 49-115 40-14 84 8 96 53 5 19 3 40-3 58-9-21-19-39-33-52-26 24-59 35-106 32" fill="#c7bab2" stroke-width="10"/>
+            <path d="M218 228h1m74 0h1" fill="none" stroke-width="12"/>
+            <path d="M238 274c11 8 25 8 36 0" fill="none" stroke-width="8"/>
+          </g>
+        </g>
+        <circle class="dead-vote-rim" cx="256" cy="256" r="243" fill="none" stroke="#c7bab2" stroke-width="10" opacity="0.145"/>
+      </svg>
+    </template>
+
+    <template id="role-icon-traveler-active">
+      <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="90" cy="90" r="87" fill="#314750"/>
+        <g transform="translate(16 16) scale(1.5416667)">
+          <path d="M48 33c-10.5 0-17.5 6.2-19 16L23.5 86h49L67 49c-1.5-9.8-8.5-16-19-16Z" fill="#e1edf0"/>
+          <path d="M48 4C36 9 28.5 19 29 31c.4 8 4 13 10 17l9-7 9 7c6-4 9.6-9 10-17C67.5 19 60 9 48 4Z" fill="#e1edf0"/>
+          <path d="M48 14c-7.5 0-12 6.5-12 14.5C36 35 40 39 48 42c8-3 12-7 12-13.5C60 20.5 55.5 14 48 14Z" fill="#314750"/>
+          <circle cx="48" cy="59" r="10.2" fill="#314750" stroke="#899aa0" stroke-width=".6"/>
+          <defs>
+            <clipPath id="left-arm-inner">
+              <path d="M31 43c-7.5 4-10.3 13.5-6 22l9-5 14-1v37H0V43Z"/>
+              <circle cx="25" cy="65" r="5"/>
+              <path d="M25 65 34 60 38 52 20 57Z"/>
+              <circle cx="34" cy="60" r="5"/>
+            </clipPath>
+            <clipPath id="right-arm-inner">
+              <path d="M65 43c7.5 4 10.3 13.5 6 22l-9-5-14-1v37h48V43Z"/>
+              <circle cx="71" cy="65" r="5"/>
+              <path d="M71 65 62 60 58 52 76 57Z"/>
+              <circle cx="62" cy="60" r="5"/>
+            </clipPath>
+          </defs>
+          <path d="M31 43c-7.5 4-10.3 13.5-6 22l9-5" fill="none" stroke="#314750" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#left-arm-inner)"/>
+          <path d="M65 43c7.5 4 10.3 13.5 6 22l-9-5" fill="none" stroke="#314750" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#right-arm-inner)"/>
+          <path d="M31 43c-7.5 4-10.3 13.5-6 22l9-5M65 43c7.5 4 10.3 13.5 6 22l-9-5" fill="none" stroke="#e1edf0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <g transform="translate(48 59) scale(.875) translate(-48 -59)">
+            <path d="M48 48.5 50.7 59 48 57.4 45.3 59Z" fill="#c5655b"/>
+            <path d="M45.3 59 48 60.6 50.7 59 48 69.5Z" fill="#8eafbe"/>
+          </g>
+          <circle cx="48" cy="59" r="1.4" fill="#e1edf0"/>
+        </g>
+      </svg>
+    </template>
+
+    <template id="role-icon-traveler-muted">
+      <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="90" cy="90" r="87" fill="#1a1617"/>
+        <g opacity="0.145">
+          <g transform="translate(16 16) scale(1.5416667)">
+            <path d="M48 33c-10.5 0-17.5 6.2-19 16L23.5 86h49L67 49c-1.5-9.8-8.5-16-19-16Z" fill="#c7bab2"/>
+            <path d="M48 4C36 9 28.5 19 29 31c.4 8 4 13 10 17l9-7 9 7c6-4 9.6-9 10-17C67.5 19 60 9 48 4Z" fill="#c7bab2"/>
+            <path d="M48 14c-7.5 0-12 6.5-12 14.5C36 35 40 39 48 42c8-3 12-7 12-13.5C60 20.5 55.5 14 48 14Z" fill="#1a1617"/>
+            <circle cx="48" cy="59" r="10.2" fill="#1a1617" stroke="#c7bab2" stroke-width=".6"/>
+            <defs>
+              <clipPath id="muted-left-arm-inner">
+                <path d="M31 43c-7.5 4-10.3 13.5-6 22l9-5 14-1v37H0V43Z"/>
+                <circle cx="25" cy="65" r="5"/>
+                <path d="M25 65 34 60 38 52 20 57Z"/>
+                <circle cx="34" cy="60" r="5"/>
+              </clipPath>
+              <clipPath id="muted-right-arm-inner">
+                <path d="M65 43c7.5 4 10.3 13.5 6 22l-9-5-14-1v37h48V43Z"/>
+                <circle cx="71" cy="65" r="5"/>
+                <path d="M71 65 62 60 58 52 76 57Z"/>
+                <circle cx="62" cy="60" r="5"/>
+              </clipPath>
+            </defs>
+            <path d="M31 43c-7.5 4-10.3 13.5-6 22l9-5" fill="none" stroke="#1a1617" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#muted-left-arm-inner)"/>
+            <path d="M65 43c7.5 4 10.3 13.5 6 22l-9-5" fill="none" stroke="#1a1617" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#muted-right-arm-inner)"/>
+            <path d="M31 43c-7.5 4-10.3 13.5-6 22l9-5M65 43c7.5 4 10.3 13.5 6 22l-9-5" fill="none" stroke="#c7bab2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(48 59) scale(.875) translate(-48 -59)" fill="#c7bab2">
+              <path d="M48 48.5 50.7 59 48 57.4 45.3 59Z"/>
+              <path d="M45.3 59 48 60.6 50.7 59 48 69.5Z"/>
+            </g>
+            <circle cx="48" cy="59" r="1.4" fill="#c7bab2"/>
+          </g>
+        </g>
+      </svg>
+    </template>
+
+    <template id="status-icon-townsfolk">
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(223 107) scale(3.75 3.2)" fill="none" stroke="#7f7463" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(-1.5 -5)">
+            <path d="M23 49V80H73V49"/>
+            <path d="M60 35.5V23H68V43.8"/>
+            <path d="M23 49L48 23L60 35.5M68 43.8L73 49"/>
+            <path d="M54 80V61H66V80M31 58H44V70H31ZM37.5 58V70M31 64H44"/>
+          </g>
+        </g>
+        <path d="M37 353c55-27 111-30 176-8" fill="none" stroke="#9b8e77" stroke-width="11" stroke-linecap="round"/>
+        <g stroke="#2a2420" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M103 500c5-75 22-127 51-158 22-23 51-38 87-45h30c36 7 65 22 87 45 29 31 46 83 51 158z" fill="#2a2420" stroke="#d7c7aa" stroke-width="12"/>
+          <path d="M199 302c2 35 21 65 57 86 36-21 55-51 57-86" fill="#d7c7aa" stroke-width="12"/>
+          <path d="M218 326l38 62-42 32-27-99m107 5-38 62 42 32 27-99" fill="#d7c7aa" stroke-width="11"/>
+          <path d="M256 388v112" fill="none" stroke="#2a2420" stroke-width="10"/>
+          <path d="M185 199c0-54 29-91 71-91s71 37 71 91v42c0 51-29 91-71 91s-71-40-71-91z" fill="none" stroke="#d7c7aa" stroke-width="37"/>
+          <path d="M187 210c-9-53 9-102 49-115 40-14 84 8 96 53 5 19 3 40-3 58-9-21-19-39-33-52-26 24-59 35-106 32" fill="none" stroke="#d7c7aa" stroke-width="34"/>
+          <path d="M185 199c0-54 29-91 71-91s71 37 71 91v42c0 51-29 91-71 91s-71-40-71-91z" fill="#d7c7aa" stroke-width="13"/>
+          <path d="M187 210c-9-53 9-102 49-115 40-14 84 8 96 53 5 19 3 40-3 58-9-21-19-39-33-52-26 24-59 35-106 32" fill="#2a2420" stroke-width="10"/>
+          <path d="M218 228h1m74 0h1" fill="none" stroke-width="12"/>
+          <path d="M238 274c11 8 25 8 36 0" fill="none" stroke-width="8"/>
+        </g>
+      </svg>
+    </template>
+
+    <template id="status-icon-traveler">
+      <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+        <path d="M48 33c-10.5 0-17.5 6.2-19 16L23.5 86h49L67 49c-1.5-9.8-8.5-16-19-16Z" fill="#e1edf0"/>
+        <path d="M48 4C36 9 28.5 19 29 31c.4 8 4 13 10 17l9-7 9 7c6-4 9.6-9 10-17C67.5 19 60 9 48 4Z" fill="#e1edf0"/>
+        <path d="M48 14c-7.5 0-12 6.5-12 14.5C36 35 40 39 48 42c8-3 12-7 12-13.5C60 20.5 55.5 14 48 14Z" fill="#211d1e"/>
+        <circle cx="48" cy="59" r="10.2" fill="#211d1e" stroke="#899aa0" stroke-width=".6"/>
+        <path d="M31 43c-7.5 4-10.3 13.5-6 22l9-5M65 43c7.5 4 10.3 13.5 6 22l-9-5" fill="none" stroke="#e1edf0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(48 59) scale(.875) translate(-48 -59)">
+          <path d="M48 48.5 50.7 59 48 57.4 45.3 59Z" fill="#c5655b"/>
+          <path d="M45.3 59 48 60.6 50.7 59 48 69.5Z" fill="#8eafbe"/>
+        </g>
+        <circle cx="48" cy="59" r="1.4" fill="#e1edf0"/>
+      </svg>
+    </template>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
